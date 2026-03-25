@@ -1,98 +1,112 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# CRUD Projeto (NestJS + Prisma + PostgreSQL)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API RESTful em NestJS com dois domínios no mesmo projeto:
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- Prova: `Profile`, `User`, `Address`
+- Cinema: `Genero`, `Filme`, `Sala`, `Sessao`, `Ingresso`, `LancheCombo`, `Pedido`
 
-## Description
+## Requisitos
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js 20+
+- npm
+- PostgreSQL rodando localmente
 
-## Project setup
+## 1. Instalar dependências
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
+## 2. Configurar variáveis de ambiente
+
+No arquivo `.env`:
+
+```dotenv
+DATABASE_URL="postgresql://SEU_USUARIO:SUA_SENHA@localhost:5432/SEU_BANCO?schema=public"
+```
+
+Altere usuário/senha/porta/banco conforme seu ambiente.
+
+## 3. Subir banco e aplicar migrações
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npx prisma migrate dev
+npx prisma generate
 ```
 
-## Run tests
+Se quiser abrir o banco visualmente:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx prisma studio
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## 4. Rodar aplicação
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+API local:
 
-## Resources
+- `http://localhost:3000`
 
-Check out a few resources that may come in handy when working with NestJS:
+Swagger:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- `http://localhost:3000/api/docs`
 
-## Support
+## 5. Rodar testes
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+# unit
+npm run test
 
-## Stay in touch
+# e2e
+npm run test:e2e
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# cobertura
+npm run test:cov
+```
 
-## License
+## Endpoints principais
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Prova
+
+- `POST /profiles`
+- `GET /profiles`
+- `GET /profiles/:id`
+- `PATCH /profiles/:id`
+- `DELETE /profiles/:id`
+
+- `POST /users`
+- `GET /users`
+- `GET /users/:id`
+- `PATCH /users/:id`
+- `DELETE /users/:id`
+
+- `POST /addresses`
+- `GET /addresses`
+- `GET /addresses/:id`
+- `PATCH /addresses/:id`
+- `DELETE /addresses/:id`
+
+### Cinema
+
+- `POST /generos`, `GET /generos`, `GET /generos/:id`, `PATCH /generos/:id`, `DELETE /generos/:id`
+- `POST /filmes`, `GET /filmes`, `GET /filmes/:id`, `PATCH /filmes/:id`, `DELETE /filmes/:id`
+- `POST /salas`, `GET /salas`, `GET /salas/:id`, `PATCH /salas/:id`, `DELETE /salas/:id`
+- `POST /sessoes`, `GET /sessoes`, `GET /sessoes/:id`, `PATCH /sessoes/:id`, `DELETE /sessoes/:id`
+- `POST /ingressos`, `GET /ingressos`, `GET /ingressos/:id`
+- `POST /lanches-combos`, `GET /lanches-combos`, `GET /lanches-combos/:id`, `PATCH /lanches-combos/:id`, `DELETE /lanches-combos/:id`
+- `POST /pedidos`, `GET /pedidos`, `GET /pedidos/:id`
+
+## Regras de negócio implementadas
+
+- Sessao: bloqueia sobreposição de horário na mesma sala.
+- Ingresso: bloqueia venda acima da capacidade da sala.
+- Pedido: calcula `valorTotal` automaticamente (ingressos + combos).
+
+## Problemas comuns
+
+- `EADDRINUSE: 3000`: já existe processo usando a porta 3000.
+- Erro de conexão no Prisma: revise a `DATABASE_URL` e se o PostgreSQL está ativo.
+- Migração com drift: use `npx prisma migrate reset` em ambiente de desenvolvimento.
