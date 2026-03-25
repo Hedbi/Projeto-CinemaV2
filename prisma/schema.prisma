@@ -1,0 +1,133 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name      String
+  profileId String
+  profile   Profile   @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  address   Address?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  street    String
+  number    Int
+  city      String
+  state     String
+  zipCode   String
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum TipoIngresso {
+  INTEIRA
+  MEIA
+}
+
+model Genero {
+  id     Int     @id @default(autoincrement())
+  nome   String  @unique
+  filmes Filme[]
+}
+
+model Filme {
+  id                  Int      @id @default(autoincrement())
+  titulo              String
+  sinopse             String?
+  classificacaoEtaria String
+  duracaoMinutos      Int
+  elenco              String?
+  dataInicioExibicao  DateTime?
+  dataFinalExibicao   DateTime?
+  generoId            Int
+  genero              Genero   @relation(fields: [generoId], references: [id], onDelete: Restrict)
+  sessoes             Sessao[]
+}
+
+model Sala {
+  id         Int      @id @default(autoincrement())
+  numero     String   @unique
+  capacidade Int
+  sessoes    Sessao[]
+}
+
+model Sessao {
+  id            Int       @id @default(autoincrement())
+  filmeId       Int
+  salaId        Int
+  horarioInicio DateTime
+  valorIngresso Decimal   @db.Decimal(10, 2)
+  filme         Filme     @relation(fields: [filmeId], references: [id], onDelete: Restrict)
+  sala          Sala      @relation(fields: [salaId], references: [id], onDelete: Restrict)
+  ingressos     Ingresso[]
+
+  @@index([salaId, horarioInicio])
+}
+
+model Ingresso {
+  id       Int             @id @default(autoincrement())
+  sessaoId Int
+  tipo     TipoIngresso
+  valorPago Decimal        @db.Decimal(10, 2)
+  criadoEm DateTime        @default(now())
+  sessao   Sessao          @relation(fields: [sessaoId], references: [id], onDelete: Restrict)
+  pedidos  PedidoIngresso[]
+}
+
+model LancheCombo {
+  id             Int                 @id @default(autoincrement())
+  nome           String              @unique
+  descricao      String
+  preco          Decimal             @db.Decimal(10, 2)
+  itensDescricao String?
+  pedidos        PedidoLancheCombo[]
+}
+
+model Pedido {
+  id           Int                 @id @default(autoincrement())
+  valorTotal   Decimal             @db.Decimal(10, 2)
+  dataHora     DateTime            @default(now())
+  ingressos    PedidoIngresso[]
+  lancheCombos PedidoLancheCombo[]
+}
+
+model PedidoIngresso {
+  pedidoId   Int
+  ingressoId Int
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  ingresso   Ingresso @relation(fields: [ingressoId], references: [id], onDelete: Restrict)
+
+  @@id([pedidoId, ingressoId])
+}
+
+model PedidoLancheCombo {
+  pedidoId      Int
+  lancheComboId Int
+  quantidade    Int         @default(1)
+  pedido        Pedido      @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  lancheCombo   LancheCombo @relation(fields: [lancheComboId], references: [id], onDelete: Restrict)
+
+  @@id([pedidoId, lancheComboId])
+}
