@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSessaoDto } from './dto/create-sessao.dto';
 import { UpdateSessaoDto } from './dto/update-sessao.dto';
@@ -85,7 +86,71 @@ export class SessoesService {
     if (!sessao) {
       throw new NotFoundException(`Sessao com id ${id} nao encontrada`);
     }
-    return this.prisma.sessao.delete({ where: { id } });
+
+    await this.prisma.$transaction(async (tx) => {
+      const ingressos = await tx.ingresso.findMany({
+        where: { sessaoId: id },
+        select: { id: true },
+      });
+
+      const ingressoIds = ingressos.map((item) => item.id);
+
+      if (ingressoIds.length > 0) {
+        const links = await tx.pedidoIngresso.findMany({
+          where: { ingressoId: { in: ingressoIds } },
+          select: { pedidoId: true },
+        });
+
+        const pedidoIds = [...new Set(links.map((item) => item.pedidoId))];
+
+        await tx.pedidoIngresso.deleteMany({
+          where: { ingressoId: { in: ingressoIds } },
+        });
+
+        await tx.ingresso.deleteMany({ where: { id: { in: ingressoIds } } });
+
+        for (const pedidoId of pedidoIds) {
+          await this.recalculatePedidoTotal(tx, pedidoId);
+        }
+      }
+
+      await tx.sessao.delete({ where: { id } });
+    });
+
+    return { message: 'Sessao removida com sucesso' };
+  }
+
+  private async recalculatePedidoTotal(tx: Prisma.TransactionClient, pedidoId: number) {
+    const pedido = await tx.pedido.findUnique({
+      where: { id: pedidoId },
+      include: {
+        ingressos: { include: { ingresso: true } },
+        lancheCombos: { include: { lancheCombo: true } },
+      },
+    });
+
+    if (!pedido) {
+      return;
+    }
+
+    const totalIngressos = pedido.ingressos.reduce(
+      (acc, item) => acc + Number(item.ingresso.valorPago),
+      0,
+    );
+
+    const totalLanches = pedido.lancheCombos.reduce(
+      (acc, item) => acc + Number(item.lancheCombo.preco) * item.quantidade,
+      0,
+    );
+
+    const valorTotal = totalIngressos + totalLanches;
+
+    if (valorTotal <= 0) {
+      await tx.pedido.delete({ where: { id: pedidoId } });
+      return;
+    }
+
+    await tx.pedido.update({ where: { id: pedidoId }, data: { valorTotal } });
   }
 
   private async ensureNoOverlap(

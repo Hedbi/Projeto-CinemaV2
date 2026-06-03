@@ -7,6 +7,23 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
+  const frontendOrigins = [
+    ...(process.env.FRONTEND_URL?.split(',').map((origin) => origin.trim()).filter(Boolean) ?? []),
+    'http://localhost:5173',
+    'http://localhost:8082',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:8082',
+    'http://localhost:19006',
+    'http://127.0.0.1:19006',
+  ];
+
+  app.enableCors({
+    origin: frontendOrigins,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
   const config = new DocumentBuilder()
     .setTitle('API Integrada - Prova + Cinema')
     .setDescription('API RESTful com modulos de usuarios e controle de cinema')

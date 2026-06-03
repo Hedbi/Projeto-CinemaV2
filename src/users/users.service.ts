@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { hash } from 'bcryptjs';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -16,8 +17,13 @@ export class UsersService {
     await this.ensureProfileExists(createUserDto.profileId);
 
     try {
+      const password = await hash(createUserDto.password, 10);
+
       const user = await this.prisma.user.create({
-        data: createUserDto,
+        data: {
+          ...createUserDto,
+          password,
+        },
         include: {
           profile: true,
           address: true,
@@ -64,9 +70,16 @@ export class UsersService {
     }
 
     try {
+      const data = {
+        ...updateUserDto,
+        ...(updateUserDto.password
+          ? { password: await hash(updateUserDto.password, 10) }
+          : {}),
+      };
+
       const user = await this.prisma.user.update({
         where: { id },
-        data: updateUserDto,
+        data,
         include: {
           profile: true,
           address: true,
