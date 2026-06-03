@@ -5,11 +5,12 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { api } from '../api';
 import FormMessage from '../components/FormMessage';
+import DateTimeField from '../components/DateTimeField';
+import { confirmDestructiveAction } from '../utils/confirmDestructiveAction';
 
 const initialForm = {
   filmeId: '',
@@ -106,25 +107,29 @@ export default class SessoesPage extends Component {
   };
 
   handleDeleteSessao = (id) => {
-    Alert.alert('Remover sessão', 'Deseja remover esta sessão?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Remover',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.deleteSessao(id);
-            if (this.state.editingSessaoId === id) {
-              this.cancelEditSessao();
-            }
-            this.setState({ message: 'Sessão removida com sucesso.', error: '' });
-            await this.loadData();
-          } catch (error) {
-            this.setState({ error: error.message });
-          }
-        },
-      },
-    ]);
+    this.confirmAndDeleteSessao(id);
+  };
+
+  confirmAndDeleteSessao = async (id) => {
+    const confirmed = await confirmDestructiveAction(
+      'Remover sessão',
+      'Deseja remover esta sessão?',
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.deleteSessao(id);
+      if (this.state.editingSessaoId === id) {
+        this.cancelEditSessao();
+      }
+      this.setState({ message: 'Sessão removida com sucesso.', error: '' });
+      await this.loadData();
+    } catch (error) {
+      this.setState({ error: error.message });
+    }
   };
 
   renderSessaoItem(sessao) {
@@ -196,12 +201,10 @@ export default class SessoesPage extends Component {
               </Picker>
             </View>
 
-            <TextInput
-              style={styles.input}
-              placeholder="Data e hora (YYYY-MM-DDTHH:mm)"
-              placeholderTextColor="#7c8aa0"
+            <DateTimeField
+              label="Data e hora"
               value={form.horarioInicio}
-              onChangeText={(horarioInicio) => this.setState({ form: { ...form, horarioInicio } })}
+              onChange={(horarioInicio) => this.setState({ form: { ...form, horarioInicio } })}
             />
             <TextInput
               style={styles.input}
@@ -268,7 +271,7 @@ const styles = StyleSheet.create({
   },
   pickerWrap: {
     backgroundColor: '#0b1726',
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     overflow: 'hidden',
@@ -276,15 +279,19 @@ const styles = StyleSheet.create({
   picker: {
     color: '#f8fafc',
     backgroundColor: '#0b1726',
+    height: 38,
+    fontSize: 14,
   },
   input: {
     backgroundColor: '#0b1726',
     color: '#f8fafc',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
+    fontSize: 14,
+    minHeight: 38,
   },
   actionRow: {
     flexDirection: 'row',

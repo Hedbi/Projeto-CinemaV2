@@ -1,6 +1,6 @@
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ||
-  'http://192.168.0.122:3000';
+  'http://192.168.3.24:8081';
 
 let authToken = null;
 

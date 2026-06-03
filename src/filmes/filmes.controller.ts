@@ -7,8 +7,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import { AllowedProfiles } from '../auth/decorators/allowed-profiles.decorator';
+import { AllowedProfilesGuard } from '../auth/guards/allowed-profiles.guard';
 import { CreateFilmeDto } from './dto/create-filme.dto';
 import { UpdateFilmeDto } from './dto/update-filme.dto';
 import { FilmesService } from './filmes.service';
@@ -19,6 +23,9 @@ export class FilmesController {
   constructor(private readonly filmesService: FilmesService) {}
 
   @Post()
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Criar filme' })
   create(@Body() createFilmeDto: CreateFilmeDto) {
     return this.filmesService.create(createFilmeDto);
@@ -37,6 +44,9 @@ export class FilmesController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Atualizar filme' })
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -46,6 +56,9 @@ export class FilmesController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover filme' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.filmesService.remove(id);

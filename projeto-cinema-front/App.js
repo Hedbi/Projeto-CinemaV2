@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { SafeAreaView, StatusBar, View, Text, Pressable, StyleSheet } from 'react-native';
 import AuthPage from './src/pages/AuthPage';
+import AdminHubPage from './src/pages/AdminHubPage';
 import CustomerHubPage from './src/pages/CustomerHubPage';
 import { api } from './src/api';
 import { tokenStore } from './src/services/tokenStore';
@@ -70,6 +71,8 @@ export default class App extends Component {
           <View style={styles.loadingWrap}>
             <Text style={styles.loadingText}>Carregando...</Text>
           </View>
+        ) : user?.profile?.name === 'ADMIN' || user?.profile?.name === 'OPERADOR' ? (
+          <AdminHubPage user={user} onLogout={this.handleLogout} />
         ) : user ? (
           <CustomerHubPage user={user} onLogout={this.handleLogout} />
         ) : (

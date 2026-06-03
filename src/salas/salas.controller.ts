@@ -7,8 +7,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
+import { AllowedProfiles } from '../auth/decorators/allowed-profiles.decorator';
+import { AllowedProfilesGuard } from '../auth/guards/allowed-profiles.guard';
 import { CreateSalaDto } from './dto/create-sala.dto';
 import { UpdateSalaDto } from './dto/update-sala.dto';
 import { SalasService } from './salas.service';
@@ -19,6 +23,9 @@ export class SalasController {
   constructor(private readonly salasService: SalasService) {}
 
   @Post()
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Criar sala' })
   create(@Body() createSalaDto: CreateSalaDto) {
     return this.salasService.create(createSalaDto);
@@ -37,6 +44,9 @@ export class SalasController {
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Atualizar sala' })
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -46,6 +56,9 @@ export class SalasController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard('jwt'), AllowedProfilesGuard)
+  @AllowedProfiles('ADMIN', 'OPERADOR')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover sala' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.salasService.remove(id);

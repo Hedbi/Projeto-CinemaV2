@@ -5,11 +5,12 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { api } from '../api';
 import FormMessage from '../components/FormMessage';
+import DateTimeField from '../components/DateTimeField';
+import { confirmDestructiveAction } from '../utils/confirmDestructiveAction';
 
 const initialGenero = { nome: '' };
 const initialFilme = {
@@ -131,25 +132,29 @@ export default class FilmesPage extends Component {
   };
 
   handleDeleteGenero = (id) => {
-    Alert.alert('Remover gênero', 'Deseja remover este gênero?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Remover',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.deleteGenero(id);
-            if (this.state.editingGeneroId === id) {
-              this.cancelEditGenero();
-            }
-            this.setState({ message: 'Gênero removido com sucesso.', error: '' });
-            await this.loadData();
-          } catch (error) {
-            this.setState({ error: error.message });
-          }
-        },
-      },
-    ]);
+    this.confirmAndDeleteGenero(id);
+  };
+
+  confirmAndDeleteGenero = async (id) => {
+    const confirmed = await confirmDestructiveAction(
+      'Remover gênero',
+      'Deseja remover este gênero?',
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.deleteGenero(id);
+      if (this.state.editingGeneroId === id) {
+        this.cancelEditGenero();
+      }
+      this.setState({ message: 'Gênero removido com sucesso.', error: '' });
+      await this.loadData();
+    } catch (error) {
+      this.setState({ error: error.message });
+    }
   };
 
   startEditFilme = (filme) => {
@@ -175,25 +180,26 @@ export default class FilmesPage extends Component {
   };
 
   handleDeleteFilme = (id) => {
-    Alert.alert('Remover filme', 'Deseja remover este filme?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Remover',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.deleteFilme(id);
-            if (this.state.editingFilmeId === id) {
-              this.cancelEditFilme();
-            }
-            this.setState({ message: 'Filme removido com sucesso.', error: '' });
-            await this.loadData();
-          } catch (error) {
-            this.setState({ error: error.message });
-          }
-        },
-      },
-    ]);
+    this.confirmAndDeleteFilme(id);
+  };
+
+  confirmAndDeleteFilme = async (id) => {
+    const confirmed = await confirmDestructiveAction('Remover filme', 'Deseja remover este filme?');
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.deleteFilme(id);
+      if (this.state.editingFilmeId === id) {
+        this.cancelEditFilme();
+      }
+      this.setState({ message: 'Filme removido com sucesso.', error: '' });
+      await this.loadData();
+    } catch (error) {
+      this.setState({ error: error.message });
+    }
   };
 
   renderGeneroItem(genero) {
@@ -337,21 +343,17 @@ export default class FilmesPage extends Component {
                 ))}
               </Picker>
             </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Início da exibição (YYYY-MM-DDTHH:mm)"
-              placeholderTextColor="#7c8aa0"
+            <DateTimeField
+              label="Data de início"
               value={filmeForm.dataInicioExibicao}
-              onChangeText={(dataInicioExibicao) =>
+              onChange={(dataInicioExibicao) =>
                 this.setState({ filmeForm: { ...filmeForm, dataInicioExibicao } })
               }
             />
-            <TextInput
-              style={styles.input}
-              placeholder="Fim da exibição (YYYY-MM-DDTHH:mm)"
-              placeholderTextColor="#7c8aa0"
+            <DateTimeField
+              label="Data final"
               value={filmeForm.dataFinalExibicao}
-              onChangeText={(dataFinalExibicao) =>
+              onChange={(dataFinalExibicao) =>
                 this.setState({ filmeForm: { ...filmeForm, dataFinalExibicao } })
               }
             />
@@ -414,32 +416,36 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#0b1726',
     color: '#f8fafc',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
+    fontSize: 14,
+    minHeight: 38,
   },
   textArea: {
-    minHeight: 92,
+    minHeight: 72,
     textAlignVertical: 'top',
   },
   pickerWrap: {
     backgroundColor: '#0b1726',
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     overflow: 'hidden',
   },
   fieldLabel: {
     color: '#cbd5e1',
-    marginHorizontal: 14,
-    marginTop: 10,
+    marginHorizontal: 10,
+    marginTop: 8,
     fontWeight: '700',
   },
   picker: {
     color: '#f8fafc',
     backgroundColor: '#0b1726',
+    height: 38,
+    fontSize: 14,
   },
   actionRow: {
     flexDirection: 'row',

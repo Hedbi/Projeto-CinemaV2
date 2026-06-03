@@ -10,9 +10,13 @@ async function bootstrap() {
   const frontendOrigins = [
     ...(process.env.FRONTEND_URL?.split(',').map((origin) => origin.trim()).filter(Boolean) ?? []),
     'http://localhost:5173',
+    'http://localhost:8081',
     'http://localhost:8082',
+    'http://localhost:8083',
     'http://127.0.0.1:5173',
+    'http://127.0.0.1:8081',
     'http://127.0.0.1:8082',
+    'http://127.0.0.1:8083',
     'http://localhost:19006',
     'http://127.0.0.1:19006',
   ];
@@ -28,6 +32,7 @@ async function bootstrap() {
     .setTitle('API Integrada - Prova + Cinema')
     .setDescription('API RESTful com modulos de usuarios e controle de cinema')
     .setVersion('1.0')
+    .addBearerAuth()
     .addTag('profiles')
     .addTag('users')
     .addTag('addresses')
@@ -41,8 +46,9 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
+  document.security = [{ bearer: [] }];
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 8081);
 }
 bootstrap();

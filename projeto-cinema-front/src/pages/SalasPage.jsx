@@ -5,10 +5,10 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { api } from '../api';
 import FormMessage from '../components/FormMessage';
+import { confirmDestructiveAction } from '../utils/confirmDestructiveAction';
 
 const initialForm = { numero: '', capacidade: '' };
 
@@ -72,25 +72,26 @@ export default class SalasPage extends Component {
   };
 
   handleDeleteSala = (id) => {
-    Alert.alert('Remover sala', 'Deseja remover esta sala?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Remover',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.deleteSala(id);
-            if (this.state.editingSalaId === id) {
-              this.cancelEditSala();
-            }
-            this.setState({ message: 'Sala removida com sucesso.', error: '' });
-            await this.loadSalas();
-          } catch (error) {
-            this.setState({ error: error.message });
-          }
-        },
-      },
-    ]);
+    this.confirmAndDeleteSala(id);
+  };
+
+  confirmAndDeleteSala = async (id) => {
+    const confirmed = await confirmDestructiveAction('Remover sala', 'Deseja remover esta sala?');
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api.deleteSala(id);
+      if (this.state.editingSalaId === id) {
+        this.cancelEditSala();
+      }
+      this.setState({ message: 'Sala removida com sucesso.', error: '' });
+      await this.loadSalas();
+    } catch (error) {
+      this.setState({ error: error.message });
+    }
   };
 
   render() {
